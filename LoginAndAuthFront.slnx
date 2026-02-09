@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="loginandauthfront.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+</Solution>

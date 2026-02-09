@@ -1,0 +1,1 @@
+C:\Users\swang\Desktop\csharp_projects\LoginAndAuthFront\obj\Debug\loginandauthfront.esproj.CoreCompileInputs.cache
