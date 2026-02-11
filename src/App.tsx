@@ -17,7 +17,7 @@ export default function Apps() {
   )
 }
 
-
+// FIX CORS / ADD LOG OFF
 const Login = () => {
     const handleGoogleLoginSuccess = async (credentialResponse: CredentialResponse) => {
         const idToken = credentialResponse.credential;
@@ -26,7 +26,7 @@ const Login = () => {
             const response = await fetch('https://localhost:7037/api/auth/google', {
                 method: "POST",
                 headers: {
-                    'Content-Type': 'application.json',
+                    'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({ idToken: idToken })
             });
