@@ -1,23 +1,12 @@
-//import { useState } from 'react'
+import { useState } from 'react'
 import './App.css';
-import { GoogleLogin, type CredentialResponse } from '@react-oauth/google';
+import { GoogleLogin, googleLogout, type CredentialResponse } from '@react-oauth/google';
 
 
 
 export default function Apps() {
-  return (
-      <div>
-          <form>
-              <label htmlFor="nameText">Name: </label>
-              <input type="text" id="nameText" name="nameText"></input><br></br>
-              <input type="submit" value="Login"></input>
-          </form>
-          {Login()}
-      </div>
-  )
-}
+    const [loggedIn, setLoggedIn] = useState(!!localStorage.getItem('token'));
 
-// FIX CORS / ADD LOG OFF
 const Login = () => {
     const handleGoogleLoginSuccess = async (credentialResponse: CredentialResponse) => {
         const idToken = credentialResponse.credential;
@@ -40,6 +29,7 @@ const Login = () => {
 
             localStorage.setItem('jwt', myJwtToken);
 
+            setLoggedIn(true);
             console.log('Login successful.')
         }
         catch (error) {
@@ -55,8 +45,49 @@ const Login = () => {
         <div className="login-container">
             <GoogleLogin
                 onSuccess={handleGoogleLoginSuccess}
-                onError={handleGoogleLoginError }
+                onError={handleGoogleLoginError}
+                use_fedcm_for_prompt={true}
             />
+        </div>
+    )
+}
+
+const Logout = async () => {
+    googleLogout();
+
+    localStorage.removeItem('token');
+    setLoggedIn(false);
+    window.location.reload();
+}
+
+const fetchProtectedData = async () => {
+    const token = localStorage.getItem('token');
+
+    const response = await fetch('https://localhost:7037/api/auth/google', {
+        method: 'GET',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/json'
+        }
+    });
+    const data = await response.json();
+    return data;
+}
+
+
+
+    return (
+        <div>
+            <form>
+                <label htmlFor="nameText">Name: </label>
+                <input type="text" id="nameText" name="nameText"></input><br></br>
+                <input type="submit" value="Login"></input>
+            </form>
+            {loggedIn ?
+                <h2>Welcome</h2> : Login()}
+            {loggedIn ?
+                <button onClick={() => Logout()}>Log Out</button>:<></>}
+            
         </div>
     )
 }

@@ -5,9 +5,9 @@ import App from './App.tsx'
 import { GoogleOAuthProvider } from '@react-oauth/google'
 
 createRoot(document.getElementById('root')!).render(
-    <GoogleOAuthProvider clientId="844390541841-h8l630viiiko99f8s555tikvgkcu8540.apps.googleusercontent.com">
     <StrictMode>
+    <GoogleOAuthProvider clientId="844390541841-h8l630viiiko99f8s555tikvgkcu8540.apps.googleusercontent.com">
             <App />
-        </StrictMode>
-  </GoogleOAuthProvider>,
+        </GoogleOAuthProvider>
+    </StrictMode>        ,
 )
