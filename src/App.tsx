@@ -1,23 +1,33 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './App.css';
-import { GoogleLogin, googleLogout, type CredentialResponse } from '@react-oauth/google';
 
 
 
 export default function Apps() {
     const [loggedIn, setLoggedIn] = useState(!!localStorage.getItem('token'));
 
-const Login = () => {
-    const handleGoogleLoginSuccess = async (credentialResponse: CredentialResponse) => {
-        const idToken = credentialResponse.credential;
+    /*
+    useEffect(() => {
+        if (auth.isAuthenticated && auth.user) {
+            const idToken = auth.user.id_token;
+            SendToken(idToken);
+        }
+    }, [auth.isAuthenticated, auth.user])
 
+    */
+
+    const Login = async () => {
+        window.location.href = "https://localhost:7037/api/auth/login";
+    }
+
+    const SendToken = async (token: string | undefined) => {
         try {
             const response = await fetch('https://localhost:7037/api/auth/google', {
                 method: "POST",
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({ idToken: idToken })
+                body: JSON.stringify({ idToken: token })
             });
 
             if (!response.ok) {
@@ -35,31 +45,33 @@ const Login = () => {
         catch (error) {
             console.error('Error logging in :', error);
         }
-    };
+    }
 
-    const handleGoogleLoginError = () => {
-        console.log('Google sign in unsuccessful.')
+    
+
+    const Logout = async () => {
+        //localStorage.removeItem('token');
+        //setLoggedIn(false); //remove?
+        //window.location.reload();
     }
 
     return (
-        <div className="login-container">
-            <GoogleLogin
-                onSuccess={handleGoogleLoginSuccess}
-                onError={handleGoogleLoginError}
-                use_fedcm_for_prompt={true}
-            />
+        <div>
+            <form>
+                <label htmlFor="nameText">Name: </label>
+                <input type="text" id="nameText" name="nameText"></input><br></br>
+                <input type="submit" value="Login"></input>
+            </form>
+            {!loggedIn ? (
+                <button onClick={() => Login()}>Log in with Google</button>
+            ) : (
+                    <button onClick={() => Logout()}>Log Out</button>
+            )}
         </div>
     )
 }
 
-const Logout = async () => {
-    googleLogout();
-
-    localStorage.removeItem('token');
-    setLoggedIn(false);
-    window.location.reload();
-}
-
+/*
 const fetchProtectedData = async () => {
     const token = localStorage.getItem('token');
 
@@ -74,21 +86,5 @@ const fetchProtectedData = async () => {
     return data;
 }
 
-
-
-    return (
-        <div>
-            <form>
-                <label htmlFor="nameText">Name: </label>
-                <input type="text" id="nameText" name="nameText"></input><br></br>
-                <input type="submit" value="Login"></input>
-            </form>
-            {loggedIn ?
-                <h2>Welcome</h2> : Login()}
-            {loggedIn ?
-                <button onClick={() => Logout()}>Log Out</button>:<></>}
-            
-        </div>
-    )
-}
+*/
 
