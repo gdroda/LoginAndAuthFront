@@ -1,49 +1,39 @@
 import { useState, useEffect } from 'react'
 import './App.css';
 
+interface User {
+    name: string;
+    email: string;
+}
 
 
 export default function Apps() {
+    const [data, setData] = useState<User[]>([]);
     const [loggedIn, setLoggedIn] = useState(!!localStorage.getItem('token'));
 
     /*
     useEffect(() => {
-        if (auth.isAuthenticated && auth.user) {
-            const idToken = auth.user.id_token;
-            SendToken(idToken);
+        
         }
-    }, [auth.isAuthenticated, auth.user])
-
+    }, [setData])
     */
+    
 
     const Login = async () => {
         window.location.href = "https://localhost:7037/api/auth/login";
     }
 
-    const SendToken = async (token: string | undefined) => {
+    const GetValue = async () => {
         try {
-            const response = await fetch('https://localhost:7037/api/auth/google', {
-                method: "POST",
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ idToken: token })
-            });
-
-            if (!response.ok) {
-                throw new Error('Login failed on backend.')
-            }
-
-            const data = await response.json();
-            const myJwtToken = data.token;
-
-            localStorage.setItem('jwt', myJwtToken);
-
-            setLoggedIn(true);
-            console.log('Login successful.')
+            const resp = await (await fetch("https://localhost:7037/api/auth/user", {
+                method: "GET",
+                    credentials: "include"
+            })).json();
+            console.log(resp)
+            setData(resp)
         }
         catch (error) {
-            console.error('Error logging in :', error);
+            console.log(error);
         }
     }
 
@@ -67,6 +57,11 @@ export default function Apps() {
             ) : (
                     <button onClick={() => Logout()}>Log Out</button>
             )}
+
+            <button onClick={() => GetValue()}>Get Value</button><></>
+            {data.map((datas) => (
+                <h2>Data: {datas.name}</h2>
+            ) )}
         </div>
     )
 }
